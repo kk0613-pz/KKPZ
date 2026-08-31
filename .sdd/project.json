@@ -1,0 +1,10 @@
+{
+  "id": "study-punch-agent",
+  "name": "学习打卡 Agent",
+  "project_type": "web",
+  "source": "new",
+  "repo_url": "git@github.com:kk0613-pz/KKPZ.git",
+  "created_at": "2026-08-30 15:53:00",
+  "last_active": "2026-08-30 15:53:00",
+  "harness_version": "V7_2"
+}

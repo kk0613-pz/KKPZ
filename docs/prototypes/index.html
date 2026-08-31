@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>学习打卡 · 原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #18181B;
+      --muted: #52525B;
+      --disabled: #A1A1AA;
+      --bg: #F4F4F5;
+      --card: #FFFFFF;
+      --border: #E4E4E7;
+      --primary: #0F766E;
+      --primary-soft: #CCFBF1;
+      --focus-on: #B45309;
+      --miss: #71717A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --radius: 8px;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: Inter, sans-serif; font-size: 14px; line-height: 1.5; }
+    h1, h2, h3 { font-family: Outfit, sans-serif; letter-spacing: -0.04em; font-weight: 600; margin: 0; }
+    button, input, textarea, select { font-family: inherit; font-size: 14px; }
+    a { color: var(--primary); }
+    .walk {
+      background: var(--ink);
+      color: #E4E4E7;
+      font-size: 12px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+    }
+    .walk strong { color: #fff; font-family: Outfit, sans-serif; letter-spacing: -0.04em; }
+    .walk button {
+      background: transparent;
+      border: 1px solid #3F3F46;
+      color: #E4E4E7;
+      border-radius: var(--radius);
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+    .walk button:hover { border-color: #fff; color: #fff; }
+    .walk button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .top {
+      height: 56px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+    }
+    .brand { font-family: Outfit, sans-serif; letter-spacing: -0.04em; font-size: 20px; }
+    .nav { display: flex; gap: 8px; align-items: center; }
+    .nav a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: var(--radius);
+    }
+    .nav a:hover { background: var(--bg); color: var(--ink); }
+    .nav a:focus-visible, .btn:focus-visible, .ghost:focus-visible, .field:focus-visible, .opt:focus-visible, .choice:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .nav a.is-on { color: var(--primary); background: var(--primary-soft); }
+    .who { color: var(--muted); font-size: 13px; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 24px 32px 72px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .auth { max-width: 420px; margin: 72px auto; }
+    .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+    .err { color: var(--danger); font-size: 12px; margin: 8px 0 0; }
+    .ok { color: var(--primary); font-size: 13px; margin: 12px 0 0; }
+    .field {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: var(--card);
+      color: var(--ink);
+    }
+    .field:hover { border-color: #D4D4D8; }
+    .label { display: block; margin: 16px 0 8px; font-weight: 500; }
+    .btn, .ghost, .danger {
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn:active:not(:disabled), .ghost:active:not(:disabled), .danger:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled, .ghost:disabled, .danger:disabled {
+      background: var(--disabled);
+      border-color: var(--disabled);
+      color: #fff;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+    }
+    .ghost {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .ghost:hover:not(:disabled) { border-color: var(--primary); }
+    .danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+    .danger:hover:not(:disabled) { filter: brightness(1.08); }
+    .linkish {
+      background: none;
+      border: 0;
+      color: var(--danger);
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+    }
+    .linkish:hover { text-decoration: underline; }
+    .linkish:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; border-radius: 4px; }
+    .banner {
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: var(--primary-soft);
+      color: var(--ink);
+    }
+    .banner.warn { background: #FEF3C7; }
+    .banner.bad { background: var(--danger-soft); color: var(--danger); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .choice {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      background: var(--card);
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+    }
+    .choice:hover { border-color: var(--primary); }
+    .choice.is-on { border-color: var(--primary); background: var(--primary-soft); }
+    .steps { display: flex; gap: 16px; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .steps span.is-on { color: var(--primary); font-weight: 600; }
+    .metric {
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .metric.warn { background: var(--focus-on); }
+    .metric.miss { background: var(--miss); }
+    .metric .num { font-family: Outfit, sans-serif; letter-spacing: -0.04em; font-size: 28px; }
+    .metric .cap { font-size: 12px; opacity: .9; }
+    .item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--card);
+    }
+    .item.off { opacity: .45; background: var(--bg); }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: var(--radius);
+      padding: 2px 8px;
+      margin-top: 8px;
+    }
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin: 8px 0;
+      background: var(--card);
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .opt:hover:not(:disabled) { border-color: var(--primary); }
+    .opt.is-on { border-color: var(--primary); background: var(--primary-soft); }
+    .opt:disabled { cursor: not-allowed; color: var(--muted); }
+    .day {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 4px;
+      text-align: center;
+      background: var(--card);
+      cursor: pointer;
+      min-height: 64px;
+    }
+    .day:hover { border-color: var(--primary); }
+    .day small { display: block; font-size: 11px; color: var(--muted); }
+    .day.done { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .day.done small { color: #CCFBF1; }
+    .day.today { background: #FEF3C7; border-color: var(--focus-on); }
+    .day.miss { background: var(--bg); color: var(--miss); }
+    .day.closed { background: var(--bg); color: var(--disabled); cursor: default; }
+    .mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(24,24,27,.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .hidden { display: none !important; }
+    .row-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    .footer-note { margin-top: 24px; }
+    .col h2 { font-size: 16px; margin-bottom: 12px; }
+    .file-tag { display: inline-flex; gap: 8px; align-items: center; background: var(--bg); border-radius: var(--radius); padding: 6px 10px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="walk">
+    <strong>原型走查（非正式产品功能）</strong>
+    <button type="button" data-go="register">注册</button>
+    <button type="button" data-go="login">登录</button>
+    <button type="button" data-go="login-guard">未登录拦截</button>
+    <button type="button" data-go="wizard">向导</button>
+    <button type="button" data-go="wizard-blocked">向导·已有计划</button>
+    <button type="button" data-go="knowledge">知识确认</button>
+    <button type="button" data-go="knowledge-fail">整理失败</button>
+    <button type="button" data-go="knowledge-industry">行业未成功</button>
+    <button type="button" data-go="plan">计划确认</button>
+    <button type="button" data-go="today">今日·可练习</button>
+    <button type="button" data-go="today-loading">出题中</button>
+    <button type="button" data-go="today-genfail">出题失败</button>
+    <button type="button" data-go="today-exam-off">考试禁用</button>
+    <button type="button" data-go="today-exam">可考试</button>
+    <button type="button" data-go="today-done">已打卡</button>
+    <button type="button" data-go="today-reportfail">报告失败</button>
+    <button type="button" data-go="today-empty">无计划</button>
+    <button type="button" data-go="practice">练习</button>
+    <button type="button" data-go="exam">考试</button>
+    <button type="button" data-go="exam-fail">考试·报告失败</button>
+    <button type="button" data-go="report">打卡报告</button>
+    <button type="button" data-go="progress">进度</button>
+    <button type="button" data-go="progress-closed">放弃后进度</button>
+  </div>
+
+  <header class="top hidden" id="appbar">
+    <div class="brand">学习打卡</div>
+    <nav class="nav">
+      <a href="#" id="nav-today">今日</a>
+      <a href="#" id="nav-progress">进度</a>
+    </nav>
+    <div class="who">王立</div>
+  </header>
+
+  <main class="wrap" id="main"></main>
+
+  <div class="mask hidden" id="modal"></div>
+
+  <script>
+    const main = document.getElementById("main");
+    const appbar = document.getElementById("appbar");
+    const modal = document.getElementById("modal");
+    const navToday = document.getElementById("nav-today");
+    const navProgress = document.getElementById("nav-progress");
+
+    const state = {
+      view: "login",
+      intent: "在岗",
+      hasDoc: true,
+      hasBook: true,
+      practiceQ: 0,
+      practiceDone: false,
+      examQ: 0,
+      examPicked: [null, null],
+      excluded: { doc: false, book: false, news: false },
+      planDays: 14,
+      practiceN: 8,
+      examN: 5,
+      selectedDay: "31"
+    };
+
+    function showBar(on, active) {
+      appbar.classList.toggle("hidden", !on);
+      navToday.classList.toggle("is-on", active === "today");
+      navProgress.classList.toggle("is-on", active === "progress");
+    }
+
+    function closeModal() { modal.classList.add("hidden"); modal.innerHTML = ""; }
+
+    function openAbandon(from) {
+      modal.classList.remove("hidden");
+      modal.innerHTML = `
+        <div class="card" style="max-width:480px">
+          <h2 style="font-size:16px;margin-bottom:12px">放弃当前计划？</h2>
+          <p>未完成的日期将关闭，不能再打卡。已打卡报告仍可在进度中查看。之后可重新设定目标。</p>
+          <p class="hint">将关闭：9 月 1 日、9 月 2 日等未完成日。将保留：8 月 30 日打卡报告。</p>
+          <div class="row-actions">
+            <button type="button" class="ghost" id="cancel-ab">取消</button>
+            <button type="button" class="danger" id="ok-ab">确认放弃</button>
+          </div>
+        </div>`;
+      document.getElementById("cancel-ab").onclick = closeModal;
+      document.getElementById("ok-ab").onclick = () => { closeModal(); render("wizard"); };
+      modal.onclick = (e) => { if (e.target === modal) { /* 点遮罩不自动放弃，须点取消 */ } };
+    }
+
+    function render(view) {
+      state.view = view;
+      closeModal();
+      const views = {
+        register: pageRegister,
+        login: pageLogin,
+        "login-guard": pageLoginGuard,
+        wizard: pageWizard,
+        "wizard-blocked": pageWizardBlocked,
+        knowledge: pageKnowledge,
+        "knowledge-fail": pageKnowledgeFail,
+        "knowledge-industry": pageKnowledgeIndustry,
+        plan: pagePlan,
+        today: () => pageToday("ready"),
+        "today-loading": () => pageToday("loading"),
+        "today-genfail": () => pageToday("genfail"),
+        "today-exam-off": () => pageToday("examoff"),
+        "today-exam": () => pageToday("exam"),
+        "today-done": () => pageToday("done"),
+        "today-reportfail": () => pageToday("reportfail"),
+        "today-empty": () => pageToday("empty"),
+        practice: pagePractice,
+        exam: pageExam,
+        "exam-fail": pageExamFail,
+        report: () => pageReport("today"),
+        "report-history": () => pageReport("history"),
+        progress: pageProgress,
+        "progress-closed": pageProgressClosed
+      };
+      (views[view] || pageLogin)();
+    }
+
+    function pageRegister() {
+      showBar(false);
+      main.innerHTML = `
+        <div class="card auth">
+          <h1 style="font-size:20px;margin-bottom:8px">学习打卡</h1>
+          <p class="hint">创建账号后开始岗位学习。</p>
+          <label class="label">账号</label>
+          <input class="field" id="reg-user" autocomplete="off" />
+          <p class="err hidden" id="reg-user-err">请填写账号和密码</p>
+          <label class="label">密码</label>
+          <input class="field" id="reg-pass" type="password" />
+          <div class="row-actions">
+            <button type="button" class="btn" id="reg-btn" disabled>注册</button>
+            <span class="hint" id="reg-hint">请填写账号和密码</span>
+          </div>
+          <p class="ok hidden" id="reg-ok">注册成功，请登录</p>
+          <p class="err hidden" id="reg-dup">该账号已注册，请直接登录</p>
+          <p class="footer-note"><a href="#" id="to-login">已有账号，去登录</a></p>
+        </div>`;
+      const u = document.getElementById("reg-user");
+      const p = document.getElementById("reg-pass");
+      const btn = document.getElementById("reg-btn");
+      const hint = document.getElementById("reg-hint");
+      function sync() {
+        const ok = u.value.trim() && p.value;
+        btn.disabled = !ok;
+        hint.classList.toggle("hidden", ok);
+      }
+      u.oninput = p.oninput = sync;
+      btn.onclick = () => {
+        document.getElementById("reg-ok").classList.add("hidden");
+        document.getElementById("reg-dup").classList.add("hidden");
+        if (u.value.trim() === "wangli") document.getElementById("reg-dup").classList.remove("hidden");
+        else document.getElementById("reg-ok").classList.remove("hidden");
+      };
+      document.getElementById("to-login").onclick = (e) => { e.preventDefault(); render("login"); };
+    }
+
+    function pageLogin() {
+      showBar(false);
+      main.innerHTML = `
+        <div class="card auth">
+          <h1 style="font-size:20px;margin-bottom:8px">学习打卡</h1>
+          <p class="err hidden" id="login-err">账号或密码不正确</p>
+          <label class="label">账号</label>
+          <input class="field" id="login-user" value="wangli" />
+          <label class="label">密码</label>
+          <input class="field" id="login-pass" type="password" />
+          <div class="row-actions">
+            <button type="button" class="btn" id="login-btn">登录</button>
+          </div>
+          <p class="footer-note"><a href="#" id="to-reg">没有账号，去注册</a></p>
+        </div>`;
+      document.getElementById("login-btn").onclick = () => {
+        const u = document.getElementById("login-user").value.trim();
+        const p = document.getElementById("login-pass").value;
+        if (u === "wangli" && p) render("today");
+        else document.getElementById("login-err").classList.remove("hidden");
+      };
+      document.getElementById("to-reg").onclick = (e) => { e.preventDefault(); render("register"); };
+    }
+
+    function pageLoginGuard() {
+      pageLogin();
+      const err = document.getElementById("login-err");
+      err.textContent = "请先登录后查看学习数据";
+      err.classList.remove("hidden");
+    }
+
+    function pageWizard() {
+      showBar(false);
+      main.innerHTML = `
+        <div class="steps"><span class="is-on">确定目标</span><span>→ 导入资料</span></div>
+        <div class="card">
+          <h1 style="font-size:20px;margin-bottom:16px">设定学习目标</h1>
+          <p class="hint" style="margin-bottom:16px">请选择一项意向。</p>
+          <div class="grid-2" style="margin-bottom:8px">
+            <button type="button" class="choice is-on" id="c1">已在岗补知识</button>
+            <button type="button" class="choice" id="c2">转岗求职</button>
+          </div>
+          <label class="label">目标岗位</label>
+          <input class="field" id="job" value="银行对公客户经理" />
+          <label class="label">希望掌握的结果</label>
+          <textarea class="field" id="goal" rows="3">能讲清贷前调查要点和近期对公信贷政策变化</textarea>
+          <h2 style="font-size:16px;margin:24px 0 8px">导入资料</h2>
+          <p class="hint">支持 PDF、Word、纯文本。至少上传文档或填写书名一种。</p>
+          <div class="row-actions">
+            <button type="button" class="ghost" id="add-doc">选择文档</button>
+            <span class="file-tag" id="doc-tag">对公客户经理岗位说明书.pdf</span>
+          </div>
+          <p class="err hidden" id="bad-file">该文件不能用于整理</p>
+          <label class="label">书籍名称</label>
+          <input class="field" id="book" value="商业银行风险管理" />
+          <div class="row-actions">
+            <button type="button" class="btn" id="start">开始整理</button>
+            <span class="hint hidden" id="need">请填写岗位目标并上传文档或填写书名</span>
+          </div>
+        </div>`;
+      const c1 = document.getElementById("c1");
+      const c2 = document.getElementById("c2");
+      c1.onclick = () => { c1.classList.add("is-on"); c2.classList.remove("is-on"); };
+      c2.onclick = () => { c2.classList.add("is-on"); c1.classList.remove("is-on"); };
+      const docTag = document.getElementById("doc-tag");
+      document.getElementById("add-doc").onclick = () => {
+        if (docTag.textContent.includes("岗位说明书")) {
+          docTag.textContent = "扫描件照片.jpg";
+          document.getElementById("bad-file").classList.remove("hidden");
+          state.hasDoc = false;
+        } else {
+          docTag.textContent = "对公客户经理岗位说明书.pdf";
+          document.getElementById("bad-file").classList.add("hidden");
+          state.hasDoc = true;
+        }
+        syncWizard();
+      };
+      ["job","goal","book"].forEach((id) => document.getElementById(id).oninput = syncWizard);
+      document.getElementById("start").onclick = () => render("knowledge");
+      function syncWizard() {
+        const job = document.getElementById("job").value.trim();
+        const goal = document.getElementById("goal").value.trim();
+        const book = document.getElementById("book").value.trim();
+        const ready = job && goal && (state.hasDoc || book);
+        document.getElementById("start").disabled = !ready;
+        document.getElementById("need").classList.toggle("hidden", ready);
+      }
+    }
+
+    function pageWizardBlocked() {
+      showBar(false);
+      main.innerHTML = `
+        <div class="card">
+          <div class="banner warn">已有进行中的学习计划，不能再建立新的目标与资料。请先放弃当前计划。</div>
+          <p class="hint">放弃入口在今日任务或进度页，本页不能直接放弃。</p>
+          <div class="row-actions">
+            <button type="button" class="btn" disabled>开始整理</button>
+            <button type="button" class="ghost" id="go-today">返回今日</button>
+          </div>
+        </div>`;
+      document.getElementById("go-today").onclick = () => render("today");
+    }
+
+    function knowledgeBody(opts) {
+      const { failAll, industryFail } = opts;
+      const dOff = state.excluded.doc ? " off" : "";
+      const bOff = state.excluded.book ? " off" : "";
+      const nOff = state.excluded.news ? " off" : "";
+      const banner = failAll
+        ? `<div class="banner bad">整理失败，请重试。尚未完成知识整理。</div>`
+        : industryFail
+          ? `<div class="banner warn">行业知识未获取成功，仍可用左侧内容确认。</div>`
+          : `<div class="banner">请剔除不需要的条目后确认。书名结果为公开知识摘要，不是原文。</div>`;
+      const newsCol = failAll ? `<p class="hint">暂无条目</p>` : industryFail ? `<p class="hint">本列无来源条目，故不展示。</p>` : `
+        <div class="item${nOff}" id="n-item">
+          <strong>2026 年对公房地产贷款集中度监管仍在收紧</strong>
+          <p class="hint">来源：监管政策检索摘要</p>
+          <button type="button" class="ghost" data-ex="news">剔除</button>
+        </div>`;
+      return `
+        ${banner}
+        <div class="grid-3">
+          <div class="col">
+            <h2>文档要点</h2>
+            ${failAll ? `<p class="hint">暂无条目</p>` : `
+            <div class="item${dOff}" id="d-item">
+              <strong>贷前调查要覆盖借款人、担保和用途三方面</strong>
+              <p class="hint">来自对公客户经理岗位说明书.pdf</p>
+              <button type="button" class="ghost" data-ex="doc">剔除</button>
+            </div>`}
+          </div>
+          <div class="col">
+            <h2>书名核心观点</h2>
+            ${failAll ? `<p class="hint">暂无条目</p>` : `
+            <div class="item${bOff}" id="b-item">
+              <strong>《商业银行风险管理》指出信用风险是对公业务的核心风险</strong>
+              <span class="tag">公开知识摘要，非原文</span>
+              <p class="hint">这本书讲了什么：信用、市场、操作三类风险及管控框架。</p>
+              <div class="row-actions">
+                <button type="button" class="ghost" data-ex="book">剔除</button>
+                <button type="button" class="ghost" id="fullbook">查看全书</button>
+              </div>
+            </div>`}
+          </div>
+          <div class="col">
+            <h2>行业知识</h2>
+            ${newsCol}
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn" id="confirm-k" ${failAll ? "disabled" : ""}>确认纳入，去拆计划</button>
+          ${failAll ? `<button type="button" class="ghost" id="retry-k">重试</button><span class="hint">请先重试，不能拆计划</span>` : `<span class="hint" id="k-hint"></span>`}
+        </div>`;
+    }
+
+    function bindKnowledge(failAll) {
+      main.querySelectorAll("[data-ex]").forEach((b) => {
+        b.onclick = () => {
+          state.excluded[b.dataset.ex] = !state.excluded[b.dataset.ex];
+          pageKnowledge();
+        };
+      });
+      const full = document.getElementById("fullbook");
+      if (full) full.onclick = () => {
+        modal.classList.remove("hidden");
+        modal.innerHTML = `<div class="card" style="max-width:420px"><h2 style="font-size:16px;margin-bottom:12px">不提供全书原文</h2><p>书名通道只整理公开知识摘要与核心观点，不提供全书或大段原文。</p><div class="row-actions"><button type="button" class="btn" id="close-full">知道了</button></div></div>`;
+        document.getElementById("close-full").onclick = closeModal;
+      };
+      const ck = document.getElementById("confirm-k");
+      if (ck && !failAll) {
+        const kept = (!state.excluded.doc) || (!state.excluded.book) || (!state.excluded.news);
+        ck.disabled = !kept;
+        const hint = document.getElementById("k-hint");
+        if (hint) hint.textContent = kept ? "" : "请至少保留一条后再确认";
+        ck.onclick = () => { if (!ck.disabled) render("plan"); };
+      }
+      const retry = document.getElementById("retry-k");
+      if (retry) retry.onclick = () => { state.excluded = { doc:false, book:false, news:false }; render("knowledge"); };
+    }
+
+    function pageKnowledge() {
+      showBar(false);
+      main.innerHTML = `<h1 style="font-size:20px;margin-bottom:16px">确认知识要点</h1><div class="card">${knowledgeBody({ failAll:false, industryFail:false })}</div>`;
+      bindKnowledge(false);
+    }
+    function pageKnowledgeFail() {
+      showBar(false);
+      main.innerHTML = `<h1 style="font-size:20px;margin-bottom:16px">确认知识要点</h1><div class="card">${knowledgeBody({ failAll:true, industryFail:false })}</div>`;
+      bindKnowledge(true);
+    }
+    function pageKnowledgeIndustry() {
+      showBar(false);
+      main.innerHTML = `<h1 style="font-size:20px;margin-bottom:16px">确认知识要点</h1><div class="card">${knowledgeBody({ failAll:false, industryFail:true })}</div>`;
+      bindKnowledge(false);
+    }
+
+    function pagePlan() {
+      showBar(false);
+      main.innerHTML = `
+        <h1 style="font-size:20px;margin-bottom:16px">确认学习计划</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2 style="font-size:16px;margin-bottom:12px">按日安排</h2>
+            <div class="item"><strong>第 1 天 · 8 月 31 日</strong><p class="hint">贷前调查三要素、信用风险定义</p></div>
+            <div class="item"><strong>第 2 天 · 9 月 1 日</strong><p class="hint">担保与押品、集中度监管</p></div>
+          </div>
+          <div class="card">
+            <label class="label">计划天数</label>
+            <input class="field" id="days" type="number" value="14" />
+            <label class="label">每日练习题量（5～20）</label>
+            <input class="field" id="pn" type="number" value="8" />
+            <label class="label">每日考试题量（3～10）</label>
+            <input class="field" id="en" type="number" value="5" />
+            <p class="err hidden" id="plan-err">题量超出允许范围，不能确认</p>
+            <div class="row-actions">
+              <button type="button" class="btn" id="go-plan">确认开始学习</button>
+            </div>
+          </div>
+        </div>`;
+      const pn = document.getElementById("pn");
+      const en = document.getElementById("en");
+      const btn = document.getElementById("go-plan");
+      const err = document.getElementById("plan-err");
+      function sync() {
+        const p = Number(pn.value), e = Number(en.value);
+        const bad = p < 5 || p > 20 || e < 3 || e > 10;
+        btn.disabled = bad;
+        err.classList.toggle("hidden", !bad);
+      }
+      pn.oninput = en.oninput = sync;
+      btn.onclick = () => render("today");
+    }
+
+    function pageToday(mode) {
+      showBar(true, "today");
+      if (mode === "empty") {
+        main.innerHTML = `
+          <div class="card">
+            <h1 style="font-size:20px;margin-bottom:8px">还没有学习计划</h1>
+            <p class="hint">设定岗位目标并导入资料后，才能开始每日打卡。</p>
+            <div class="row-actions"><button type="button" class="btn" id="set-goal">设定学习目标</button></div>
+          </div>`;
+        document.getElementById("set-goal").onclick = () => render("wizard");
+        return;
+      }
+      const map = {
+        ready: { title: "今日尚未练习", btn: "开始今日练习", go: "practice", extra: "" },
+        loading: { title: "题目准备中", btn: "开始今日练习", go: null, extra: `<p class="hint">题目还在生成，请稍候。</p>` },
+        genfail: { title: "出题失败", btn: "重试出题", go: "today", extra: `<p class="err">题目还没准备好，请重试。今日尚未打卡。</p>` },
+        examoff: { title: "今日尚未练习", btn: "继续练习", go: "practice", extra: "" },
+        exam: { title: "请完成考试", btn: "开始今日考试", go: "exam", extra: "" },
+        done: { title: "今日已打卡", btn: "查看今日报告", go: "report", extra: "" },
+        reportfail: { title: "报告未生成", btn: "重试生成报告", go: "report", extra: `<p class="err">报告未生成，今日尚未打卡。</p>` }
+      };
+      const m = map[mode];
+      const examDisabled = mode === "ready" || mode === "examoff" || mode === "loading" || mode === "genfail";
+      const examBtn = mode === "exam" || mode === "done" ? "" : `
+        <button type="button" class="btn" id="exam-btn" ${examDisabled ? "disabled" : ""}>开始今日考试</button>
+        ${examDisabled ? `<span class="hint">请先完成今日练习</span>` : ""}`;
+      main.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <p class="hint">银行对公客户经理</p>
+            <h1 style="font-size:20px;margin:8px 0 16px">${m.title}</h1>
+            ${m.extra}
+            <div class="row-actions">
+              <button type="button" class="btn" id="main-btn" ${mode === "loading" ? "disabled" : ""}>${m.btn}</button>
+              ${mode === "examoff" || mode === "ready" ? examBtn : ""}
+            </div>
+            <p class="footer-note"><button type="button" class="linkish" id="ab">放弃当前计划</button></p>
+          </div>
+          <div>
+            <div class="metric ${mode === "done" ? "" : "warn"}">
+              <div class="cap">连续打卡</div>
+              <div class="num">${mode === "done" ? "3" : "3"} 天</div>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <h2 style="font-size:16px;margin-bottom:12px">今日知识范围</h2>
+              <p>贷前调查三要素</p>
+              <p>信用风险与市场风险的区别</p>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById("main-btn").onclick = () => { if (m.go) render(m.go); };
+      const ab = document.getElementById("ab");
+      if (ab) ab.onclick = () => openAbandon("today");
+      const eb = document.getElementById("exam-btn");
+      if (eb && !eb.disabled) eb.onclick = () => render("exam");
+    }
+
+    const practiceItems = [
+      { q: "对公贷前调查通常需要覆盖哪些方面？", a: ["借款人资信、担保与押品、贷款用途", "仅利率水平", "仅客户经理个人判断"], ok: 0, why: "贷前调查覆盖借款人、担保和用途，不能只看利率。" },
+      { q: "信用风险与市场风险的主要差别是什么？", a: ["信用风险来自对手方履约，市场风险来自价格波动", "两者含义相同", "市场风险只存在于零售业务"], ok: 0, why: "信用风险是履约失败，市场风险是市场价格变动。" }
+    ];
+
+    function pagePractice() {
+      showBar(true, "today");
+      const i = state.practiceQ;
+      const item = practiceItems[i];
+      main.innerHTML = `
+        <div class="card" style="max-width:720px;margin:0 auto">
+          <p class="hint">第 ${i + 1} 题 / 共 2 题 · 练习（提交后可见解析）</p>
+          <h1 style="font-size:20px;margin:12px 0">${item.q}</h1>
+          <div id="opts"></div>
+          <p id="explain" class="hidden"></p>
+          <div class="row-actions">
+            <button type="button" class="btn" id="submit-p" disabled>提交本题</button>
+            <button type="button" class="ghost" id="next-p" disabled>${i === 1 ? "完成练习" : "下一题"}</button>
+          </div>
+        </div>`;
+      const opts = document.getElementById("opts");
+      let picked = null;
+      let submitted = false;
+      item.a.forEach((t, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.textContent = t;
+        b.onclick = () => {
+          if (submitted) return;
+          picked = idx;
+          opts.querySelectorAll(".opt").forEach((x) => x.classList.remove("is-on"));
+          b.classList.add("is-on");
+          document.getElementById("submit-p").disabled = false;
+        };
+        opts.appendChild(b);
+      });
+      document.getElementById("submit-p").onclick = () => {
+        submitted = true;
+        opts.querySelectorAll(".opt").forEach((x) => x.disabled = true);
+        const expl = document.getElementById("explain");
+        expl.classList.remove("hidden");
+        if (picked === item.ok) { expl.className = "ok"; expl.textContent = "正确。" + item.why; }
+        else { expl.className = "err"; expl.textContent = "错误。" + item.why; }
+        document.getElementById("submit-p").disabled = true;
+        document.getElementById("next-p").disabled = false;
+      };
+      document.getElementById("next-p").onclick = () => {
+        if (i === 1) { state.practiceQ = 0; render("today-exam"); }
+        else { state.practiceQ = 1; pagePractice(); }
+      };
+    }
+
+    const examItems = [
+      { q: "信用风险主要指什么？", a: ["借款人不能按时履约造成损失的风险", "利率波动风险", "操作人员舞弊风险"] },
+      { q: "贷款用途调查的目的是？", a: ["确认资金用于约定经营用途", "提高利息收入", "缩短审批时间"] }
+    ];
+
+    function pageExam() {
+      showBar(true, "today");
+      const i = 0;
+      main.innerHTML = `
+        <div class="card" style="max-width:720px;margin:0 auto">
+          <p class="hint">考试 · 提交前看不到对错与解释</p>
+          <div id="exam-box"></div>
+          <div class="row-actions">
+            <button type="button" class="btn" id="submit-e" disabled>提交试卷</button>
+            <span class="hint" id="exam-need">请答完所有题目</span>
+          </div>
+        </div>`;
+      const box = document.getElementById("exam-box");
+      const picked = [null, null];
+      examItems.forEach((item, qi) => {
+        const h = document.createElement("h2");
+        h.style.cssText = "font-size:16px;margin:16px 0 8px";
+        h.textContent = `第 ${qi + 1} 题　${item.q}`;
+        box.appendChild(h);
+        item.a.forEach((t, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.textContent = t;
+          b.onclick = () => {
+            picked[qi] = idx;
+            box.querySelectorAll(`[data-q="${qi}"]`).forEach((x) => x.classList.remove("is-on"));
+            b.classList.add("is-on");
+            const done = picked.every((x) => x !== null);
+            document.getElementById("submit-e").disabled = !done;
+            document.getElementById("exam-need").classList.toggle("hidden", done);
+          };
+          b.dataset.q = String(qi);
+          box.appendChild(b);
+        });
+      });
+      document.getElementById("submit-e").onclick = () => render("report");
+    }
+
+    function pageExamFail() {
+      showBar(true, "today");
+      main.innerHTML = `
+        <div class="card" style="max-width:720px;margin:0 auto">
+          <div class="banner bad">报告未生成，今日尚未打卡。</div>
+          <p>试卷已提交，但打卡报告还没有生成成功，不能记为今日打卡。</p>
+          <div class="row-actions">
+            <button type="button" class="btn" id="retry-r">重试生成报告</button>
+          </div>
+        </div>`;
+      document.getElementById("retry-r").onclick = () => render("report");
+    }
+
+    function pageReport(kind) {
+      showBar(true, kind === "history" ? "progress" : "today");
+      main.innerHTML = `
+        <div class="card">
+          <span class="tag">${kind === "history" ? "历史回看" : "今日已打卡"}</span>
+          <h1 style="font-size:20px;margin:12px 0 16px">打卡报告 · 8 月 30 日</h1>
+          <div class="grid-3">
+            <div class="metric"><div class="cap">正确率</div><div class="num">80%</div><div class="cap">考试 4 对 1 错</div></div>
+            <div class="metric"><div class="cap">连续天数</div><div class="num">4 天</div></div>
+            <div class="metric"><div class="cap">打卡</div><div class="num">已打卡</div></div>
+          </div>
+          <h2 style="font-size:16px;margin:24px 0 12px">对错清单</h2>
+          <div class="item">第 1 题　正确</div>
+          <div class="item">第 2 题　错误</div>
+          <h2 style="font-size:16px;margin:24px 0 12px">薄弱点</h2>
+          <p>担保与押品的缓释作用</p>
+          <h2 style="font-size:16px;margin:24px 0 12px">明日预告</h2>
+          <p>集中度监管与房地产贷款政策</p>
+          <div class="row-actions">
+            <button type="button" class="ghost" id="back">${kind === "history" ? "返回进度" : "返回今日"}</button>
+          </div>
+        </div>`;
+      document.getElementById("back").onclick = () => render(kind === "history" ? "progress" : "today-done");
+    }
+
+    function calendarGrid(closed) {
+      const cells = [
+        { d: "25", cls: "", cap: "" },
+        { d: "26", cls: "", cap: "" },
+        { d: "27", cls: "", cap: "" },
+        { d: "28", cls: "done", cap: "已打卡" },
+        { d: "29", cls: "miss", cap: "已漏打" },
+        { d: "30", cls: "done", cap: "已打卡" },
+        { d: "31", cls: closed ? "closed" : "today", cap: closed ? "已关闭" : "可打卡" }
+      ];
+      return cells.map((c) => `<button type="button" class="day ${c.cls}" data-day="${c.d}" data-cap="${c.cap}">${c.d}<small>${c.cap || "未开始"}</small></button>`).join("");
+    }
+
+    function pageProgress() {
+      showBar(true, "progress");
+      main.innerHTML = `
+        <div class="metric" style="margin-bottom:16px">
+          <div class="cap">连续打卡</div>
+          <div class="num">1 天</div>
+          <div class="cap">因 8 月 29 日漏打中断</div>
+        </div>
+        <div class="card">
+          <h1 style="font-size:20px;margin-bottom:16px">八月进度</h1>
+          <div class="grid-4" id="cal">${calendarGrid(false)}</div>
+          <div class="card" style="margin-top:16px" id="day-detail">
+            <p>点选日期查看状态。已漏打日不能补记，也没有补做练习。</p>
+          </div>
+          <p class="footer-note"><button type="button" class="linkish" id="ab2">放弃当前计划</button></p>
+        </div>`;
+      bindCal(false);
+      document.getElementById("ab2").onclick = () => openAbandon("progress");
+    }
+
+    function pageProgressClosed() {
+      showBar(true, "progress");
+      main.innerHTML = `
+        <div class="metric miss" style="margin-bottom:16px">
+          <div class="cap">计划状态</div>
+          <div class="num">已放弃</div>
+          <div class="cap">历史报告仍可打开</div>
+        </div>
+        <div class="card">
+          <h1 style="font-size:20px;margin-bottom:16px">八月进度</h1>
+          <div class="grid-4" id="cal">${calendarGrid(true)}</div>
+          <div class="card" style="margin-top:16px" id="day-detail"><p>未完成日已关闭。已打卡日仍可查看报告。</p></div>
+        </div>`;
+      bindCal(true);
+    }
+
+    function bindCal(closed) {
+      document.querySelectorAll("#cal .day").forEach((el) => {
+        el.onclick = () => {
+          const cap = el.dataset.cap;
+          const d = el.dataset.day;
+          const box = document.getElementById("day-detail");
+          if (cap === "已打卡") {
+            box.innerHTML = `<p>8 月 ${d} 日已打卡。</p><div class="row-actions"><button type="button" class="btn" id="open-r">打开该日报告</button></div>`;
+            document.getElementById("open-r").onclick = () => render("report-history");
+          } else if (cap === "已漏打") {
+            box.innerHTML = `<p>8 月 ${d} 日未打卡，不能补记。没有打卡报告，也没有补打卡或补做练习。</p>`;
+          } else if (cap === "已关闭") {
+            box.innerHTML = `<p>8 月 ${d} 日已关闭，不能再练习或考试。</p>`;
+          } else if (cap === "可打卡") {
+            box.innerHTML = `<p>今天可打卡。请到今日任务完成练习和考试。</p><div class="row-actions"><button type="button" class="btn" id="to-t">前往今日</button></div>`;
+            document.getElementById("to-t").onclick = () => render("today");
+          } else {
+            box.innerHTML = `<p>8 月 ${d} 日尚未开始。</p>`;
+          }
+        };
+      });
+    }
+
+    document.querySelectorAll(".walk [data-go]").forEach((b) => {
+      b.onclick = () => render(b.dataset.go);
+    });
+    navToday.onclick = (e) => { e.preventDefault(); render("today"); };
+    navProgress.onclick = (e) => { e.preventDefault(); render("progress"); };
+
+    render("login");
+  </script>
+</body>
+</html>
